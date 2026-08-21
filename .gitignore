@@ -1,0 +1,17 @@
+.DS_Store
+target/
+work/
+outputs/
+*.class
+*.log
+
+# Server runtime data
+balances.yml
+auctions.yml
+orders.yml
+order-deliveries.yml
+bounties.yml
+balboards.yml
+money-nametags.yml
+worth.yml
+

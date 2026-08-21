@@ -1,0 +1,61 @@
+name: ICEconomy
+version: '1.1.2'
+main: de.ic.economy.ICEconomyPlugin
+api-version: '1.21'
+author: IC
+softdepend:
+  - PlaceholderAPI
+  - SeleneItemSearch
+commands:
+  shop:
+    description: Opens the shop GUI.
+  sell:
+    description: Opens the sell GUI or sells items.
+  pay:
+    description: Pays another player instantly.
+  bounty:
+    description: Opens the bounty GUI or adds bounty money.
+  moneynametag:
+    aliases: [mnt]
+    description: Toggles money below player nametags.
+  bal:
+    aliases: [balance, money]
+    description: Shows money.
+  baltop:
+    description: Opens the balance top GUI.
+  ah:
+    aliases: [auctionhouse]
+    description: Opens the auction house.
+  orders:
+    description: Opens the orders GUI.
+  worth:
+    description: Admin item worth command.
+  eco:
+    description: Admin economy command.
+  balboard:
+    description: Places a balance top hologram.
+  sellaxe:
+    description: Admin command for the sell axe.
+permissions:
+  iceconomy.shop:
+    default: true
+  iceconomy.sell:
+    default: true
+  iceconomy.pay:
+    default: true
+  iceconomy.bounty:
+    default: true
+  iceconomy.moneynametag:
+    default: true
+  iceconomy.balance:
+    default: true
+  iceconomy.balance.others:
+    default: true
+  iceconomy.baltop:
+    default: true
+  iceconomy.ah:
+    default: true
+  iceconomy.orders:
+    default: true
+  iceconomy.admin:
+    default: op

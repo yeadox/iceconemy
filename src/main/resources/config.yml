@@ -1,0 +1,10 @@
+currency-symbol: "$"
+starting-balance: 0
+auction:
+  fee-percent: 2.5
+  listing-duration-hours: 48
+  max-listings-default: 10
+orders:
+  duration-hours: 72
+gui:
+  title-prefix: "&6&lIC &8| "
