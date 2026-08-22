@@ -9,10 +9,11 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class PriceService {
-    private static final double DEFAULT_ECONOMY_SCALE = 100.0;
+    private final JavaPlugin plugin;
     private final YamlFile file;
 
     public PriceService(JavaPlugin plugin) {
+        this.plugin = plugin;
         this.file = new YamlFile(plugin, "worths.yml");
         seedDefaults();
     }
@@ -54,6 +55,28 @@ public class PriceService {
         if (changed > 0) {
             file.save();
         }
+        return changed;
+    }
+
+    public int setBasePrices(double multiplier, Collection<ShopItem> shopItems) {
+        if (multiplier <= 0 || !Double.isFinite(multiplier)) {
+            return 0;
+        }
+        file.backup(".backup-before-scalebase");
+        if (file.config().getConfigurationSection("items") == null) {
+            file.config().createSection("items");
+        }
+        int changed = 0;
+        for (Material material : Material.values()) {
+            if (material.isItem() && material != Material.AIR) {
+                file.config().set("items." + material.name(), scaledBaseWorth(material, multiplier));
+                changed++;
+            }
+        }
+        for (ShopItem item : shopItems) {
+            file.config().set("items." + item.material().name(), Math.max(0, Math.round(item.buyPrice() * 0.25)));
+        }
+        file.save();
         return changed;
     }
 
@@ -105,7 +128,22 @@ public class PriceService {
     }
 
     private double defaultWorth(Material material) {
-        return Math.round(baseDefaultWorth(material) * DEFAULT_ECONOMY_SCALE);
+        return scaledBaseWorth(material, configuredBaseScale());
+    }
+
+    private double scaledBaseWorth(Material material, double multiplier) {
+        return Math.round(baseDefaultWorth(material) * multiplier);
+    }
+
+    private double configuredBaseScale() {
+        String base = plugin.getConfig().getString("economy.base", "default").toLowerCase(Locale.ROOT);
+        if (base.equals("inflation")) {
+            return Math.max(1, plugin.getConfig().getDouble("economy.inflation-multiplier", 100));
+        }
+        if (base.equals("custom")) {
+            return Math.max(0.01, plugin.getConfig().getDouble("economy.custom-scale", 1));
+        }
+        return 1;
     }
 
     private double baseDefaultWorth(Material material) {

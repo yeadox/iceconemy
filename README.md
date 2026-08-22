@@ -13,7 +13,7 @@ The plugin is designed for a DonutSMP-inspired gameplay loop: players can buy ba
 - Shulker box content worth support when selling
 - Enchanted items sell for more, up to a maximum 10x multiplier
 - Sell Axe for OP/admins to sell chest contents instantly
-- 100x economy defaults for shop prices and item worths
+- Default and inflation economy bases for shop prices and item worths
 - Auction House with GUI listing creation
 - Buy Orders with search, delivery GUI, and pickup GUI
 - `/pay` without confirmation step
@@ -54,6 +54,7 @@ The plugin is designed for a DonutSMP-inspired gameplay loop: players can buy ba
 | `/worth set <material> <price>` | Sets the sell worth for a material |
 | `/eco <give/take/set> <player> <amount>` | Admin economy control |
 | `/eco scaleprices <multiplier>` | Multiplies all shop prices and sell worths |
+| `/eco scalebase <default/inflation/multiplier>` | Resets shop prices and sell worths to a clean base |
 | `/eco scalebalances <multiplier>` | Multiplies all stored player balances |
 
 ## Placeholders
@@ -104,20 +105,37 @@ Main config files:
 
 Runtime data is stored as YAML files in the plugin folder.
 
-## Economy Scaling
+## Economy Bases
 
-Version `1.1.3` ships with 100x default shop prices and 100x default sell worths for fresh installs.
+The repository contains both economy styles:
 
-Admins can also scale an existing server economy without editing every item manually:
+- `src/main/resources/shop.yml` and `config.yml` are the default economy.
+- `src/main/resources/shop-inflation.yml` and `config-inflation.yml` are the 100x inflation economy.
+
+Admins can switch an existing server without editing every item manually:
 
 ```text
-/eco scaleprices 100
+/eco scalebase inflation
 ```
 
-On servers that already have old `shop.yml` and `worths.yml` files, run this once to migrate the existing data. It multiplies all configured shop buy prices and all sell worths by `100`. Before writing changes, the plugin creates backups:
+This resets shop prices and sell worths to the inflation base. Totems become `$150,000`, and sell prices are adjusted with the same 100x economy base. To switch back:
 
-- `shop.yml.backup-before-scale`
-- `worths.yml.backup-before-scale`
+```text
+/eco scalebase default
+```
+
+Custom bases are also possible:
+
+```text
+/eco scalebase 50
+```
+
+Before writing changes, the plugin creates backups:
+
+- `shop.yml.backup-before-scalebase`
+- `worths.yml.backup-before-scalebase`
+
+`/eco scaleprices <multiplier>` still exists if you want to multiply the current live files directly.
 
 If you also want existing player balances to keep the same buying power, run:
 

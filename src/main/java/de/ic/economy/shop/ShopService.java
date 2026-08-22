@@ -1,6 +1,9 @@
 package de.ic.economy.shop;
 
 import de.ic.economy.util.Texts;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -108,5 +111,59 @@ public class ShopService {
             reload();
         }
         return changed;
+    }
+
+    public int setBasePrices(double multiplier) {
+        if (multiplier <= 0 || !Double.isFinite(multiplier)) {
+            return 0;
+        }
+        java.io.File file = new java.io.File(plugin.getDataFolder(), "shop.yml");
+        java.io.File backup = new java.io.File(plugin.getDataFolder(), "shop.yml.backup-before-scalebase");
+        try {
+            java.nio.file.Files.copy(file.toPath(), backup.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (java.io.IOException exception) {
+            throw new IllegalStateException("Could not backup shop.yml", exception);
+        }
+
+        FileConfiguration config = loadDefaultShopConfig();
+        ConfigurationSection root = config.getConfigurationSection("categories");
+        if (root == null) {
+            return 0;
+        }
+        int changed = 0;
+        for (String categoryKey : root.getKeys(false)) {
+            ConfigurationSection items = root.getConfigurationSection(categoryKey + ".items");
+            if (items == null) {
+                continue;
+            }
+            for (String materialKey : items.getKeys(false)) {
+                String path = categoryKey + ".items." + materialKey + ".buy";
+                double current = root.getDouble(path, 0);
+                root.set(path, Math.max(0, Math.round(current * multiplier)));
+                changed++;
+            }
+        }
+        try {
+            config.save(file);
+        } catch (java.io.IOException exception) {
+            throw new IllegalStateException("Could not save shop.yml", exception);
+        }
+        reload();
+        return changed;
+    }
+
+    private FileConfiguration loadDefaultShopConfig() {
+        InputStream stream = plugin.getResource("shop-default.yml");
+        if (stream == null) {
+            stream = plugin.getResource("shop.yml");
+        }
+        if (stream == null) {
+            throw new IllegalStateException("Missing bundled shop defaults");
+        }
+        try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            return YamlConfiguration.loadConfiguration(reader);
+        } catch (java.io.IOException exception) {
+            throw new IllegalStateException("Could not read bundled shop defaults", exception);
+        }
     }
 }

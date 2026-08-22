@@ -42,6 +42,23 @@ public class EcoCommand implements CommandExecutor {
             sender.sendMessage(Texts.color("&7Backups: worths.yml.backup-before-scale and shop.yml.backup-before-scale"));
             return true;
         }
+        if (args.length == 2 && args[0].equalsIgnoreCase("scalebase")) {
+            BaseSelection base = parseBase(args[1]);
+            if (base == null) {
+                sender.sendMessage(Texts.color("&cUsage: /eco scalebase <default|inflation|multiplier>"));
+                return true;
+            }
+            plugin.getConfig().set("economy.base", base.name());
+            plugin.getConfig().set("economy.custom-scale", base.multiplier());
+            plugin.saveConfig();
+            int shop = plugin.shopService().setBasePrices(base.multiplier());
+            int worths = plugin.priceService().setBasePrices(base.multiplier(), plugin.shopService().allItems());
+            sender.sendMessage(Texts.color("&aSet economy base to &e" + base.display()
+                    + " &7(x" + Texts.shortNumber(base.multiplier()) + "&7)&a."));
+            sender.sendMessage(Texts.color("&aWorths: &f" + worths + " &7| &aShop items: &f" + shop));
+            sender.sendMessage(Texts.color("&7Backups: worths.yml.backup-before-scalebase and shop.yml.backup-before-scalebase"));
+            return true;
+        }
         if (args.length == 2 && args[0].equalsIgnoreCase("scalebalances")) {
             Double multiplier = Texts.parseMoney(args[1]);
             if (multiplier == null || multiplier <= 0) {
@@ -84,8 +101,28 @@ public class EcoCommand implements CommandExecutor {
         sender.sendMessage(Texts.color("&7/eco take <player> <amount>"));
         sender.sendMessage(Texts.color("&7/eco set <player> <amount>"));
         sender.sendMessage(Texts.color("&7/eco scaleprices <multiplier>"));
+        sender.sendMessage(Texts.color("&7/eco scalebase <default|inflation|multiplier>"));
         sender.sendMessage(Texts.color("&7/eco scalebalances <multiplier>"));
         sender.sendMessage(Texts.color("&7/eco reload"));
         return true;
+    }
+
+    private BaseSelection parseBase(String input) {
+        String normalized = input.toLowerCase(java.util.Locale.ROOT);
+        if (normalized.equals("default") || normalized.equals("normal")) {
+            return new BaseSelection("default", "default", 1);
+        }
+        if (normalized.equals("inflation") || normalized.equals("100x")) {
+            double multiplier = Math.max(1, plugin.getConfig().getDouble("economy.inflation-multiplier", 100));
+            return new BaseSelection("inflation", "inflation", multiplier);
+        }
+        Double multiplier = Texts.parseMoney(input);
+        if (multiplier == null || multiplier <= 0) {
+            return null;
+        }
+        return new BaseSelection("custom", "custom", multiplier);
+    }
+
+    private record BaseSelection(String name, String display, double multiplier) {
     }
 }

@@ -5,90 +5,90 @@ categories:
     items:
       ENDER_CHEST:
         amount: 1
-        buy: 250000
+        buy: 2500
       ENDER_PEARL:
         amount: 1
-        buy: 7500
+        buy: 75
       END_STONE:
         amount: 16
-        buy: 12800
+        buy: 128
       DRAGON_BREATH:
         amount: 1
-        buy: 100000
+        buy: 1000
       END_ROD:
         amount: 1
-        buy: 10000
+        buy: 100
       CHORUS_FRUIT:
         amount: 1
-        buy: 10800
+        buy: 108
       POPPED_CHORUS_FRUIT:
         amount: 1
-        buy: 2400
+        buy: 24
       SHULKER_SHELL:
         amount: 1
-        buy: 35000
+        buy: 350
       SHULKER_BOX:
         amount: 1
-        buy: 80000
+        buy: 800
   nether:
     title: "&c&lNether"
     icon: NETHERRACK
     items:
       BLAZE_ROD:
         amount: 1
-        buy: 15000
+        buy: 150
       NETHER_WART:
         amount: 1
-        buy: 9600
+        buy: 96
       GLOWSTONE_DUST:
         amount: 1
-        buy: 1500
+        buy: 15
       MAGMA_CREAM:
         amount: 1
-        buy: 9600
+        buy: 96
       GHAST_TEAR:
         amount: 1
-        buy: 35000
+        buy: 350
       QUARTZ:
         amount: 1
-        buy: 3000
+        buy: 30
       SOUL_SAND:
         amount: 1
-        buy: 5000
+        buy: 50
       MAGMA_BLOCK:
         amount: 1
-        buy: 3500
+        buy: 35
       CRYING_OBSIDIAN:
         amount: 1
-        buy: 15000
+        buy: 150
   gear:
     title: "&e&lGear"
     icon: TOTEM_OF_UNDYING
     items:
       OBSIDIAN:
         amount: 1
-        buy: 10000
+        buy: 100
       END_CRYSTAL:
         amount: 1
-        buy: 35000
+        buy: 350
       RESPAWN_ANCHOR:
         amount: 1
-        buy: 100000
+        buy: 1000
       GLOWSTONE:
         amount: 1
-        buy: 10000
+        buy: 100
       TOTEM_OF_UNDYING:
         amount: 1
-        buy: 150000
+        buy: 1500
       ENDER_PEARL:
         amount: 1
-        buy: 7500
+        buy: 75
       GOLDEN_APPLE:
         amount: 1
-        buy: 25000
+        buy: 250
       EXPERIENCE_BOTTLE:
         amount: 1
-        buy: 10000
+        buy: 100
       TIPPED_ARROW:
         amount: 1
-        buy: 50000
+        buy: 500

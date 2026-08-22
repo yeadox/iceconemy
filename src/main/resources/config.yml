@@ -1,5 +1,9 @@
 currency-symbol: "$"
 starting-balance: 0
+economy:
+  base: default
+  inflation-multiplier: 100
+  custom-scale: 1
 auction:
   fee-percent: 2.5
   listing-duration-hours: 48
