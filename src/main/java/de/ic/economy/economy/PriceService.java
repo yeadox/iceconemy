@@ -9,6 +9,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class PriceService {
+    private static final double DEFAULT_ECONOMY_SCALE = 100.0;
     private final YamlFile file;
 
     public PriceService(JavaPlugin plugin) {
@@ -35,6 +36,27 @@ public class PriceService {
         file.save();
     }
 
+    public int scalePrices(double multiplier) {
+        if (multiplier <= 0 || !Double.isFinite(multiplier)) {
+            return 0;
+        }
+        file.backup(".backup-before-scale");
+        ConfigurationSection items = file.config().getConfigurationSection("items");
+        if (items == null) {
+            return 0;
+        }
+        int changed = 0;
+        for (String key : items.getKeys(false)) {
+            double current = items.getDouble(key, 0);
+            file.config().set("items." + key, Math.max(0, Math.round(current * multiplier)));
+            changed++;
+        }
+        if (changed > 0) {
+            file.save();
+        }
+        return changed;
+    }
+
     public void ensureShopWorths(Collection<ShopItem> shopItems) {
         boolean changed = false;
         for (ShopItem item : shopItems) {
@@ -56,13 +78,13 @@ public class PriceService {
             file.config().createSection("items");
             changed = true;
         }
-        changed |= seed(Material.ELYTRA, 30_000);
-        changed |= seed(Material.NETHERITE_INGOT, 100_000);
-        changed |= seed(Material.NETHERITE_BLOCK, 900_000);
-        changed |= seed(Material.NETHERITE_SCRAP, 25_000);
-        changed |= seed(Material.ANCIENT_DEBRIS, 30_000);
-        changed |= seed(Material.ENCHANTED_GOLDEN_APPLE, 2_000);
-        changed |= seed(Material.TOTEM_OF_UNDYING, 375);
+        changed |= seed(Material.ELYTRA, defaultWorth(Material.ELYTRA));
+        changed |= seed(Material.NETHERITE_INGOT, defaultWorth(Material.NETHERITE_INGOT));
+        changed |= seed(Material.NETHERITE_BLOCK, defaultWorth(Material.NETHERITE_BLOCK));
+        changed |= seed(Material.NETHERITE_SCRAP, defaultWorth(Material.NETHERITE_SCRAP));
+        changed |= seed(Material.ANCIENT_DEBRIS, defaultWorth(Material.ANCIENT_DEBRIS));
+        changed |= seed(Material.ENCHANTED_GOLDEN_APPLE, defaultWorth(Material.ENCHANTED_GOLDEN_APPLE));
+        changed |= seed(Material.TOTEM_OF_UNDYING, defaultWorth(Material.TOTEM_OF_UNDYING));
         for (Material material : Material.values()) {
             if (material.isItem() && material != Material.AIR) {
                 changed |= seed(material, defaultWorth(material));
@@ -83,6 +105,10 @@ public class PriceService {
     }
 
     private double defaultWorth(Material material) {
+        return Math.round(baseDefaultWorth(material) * DEFAULT_ECONOMY_SCALE);
+    }
+
+    private double baseDefaultWorth(Material material) {
         String name = material.name().toLowerCase(Locale.ROOT);
         if (material == Material.ELYTRA) {
             return 30_000;

@@ -15,6 +15,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public class SellGui extends Gui {
     private static final int SELL_BUTTON = 53;
@@ -218,7 +219,7 @@ public class SellGui extends Gui {
         if (stack == null || stack.getType() == Material.AIR) {
             return 0;
         }
-        double total = plugin.priceService().getSellWorth(stack.getType()) * stack.getAmount();
+        double total = plugin.priceService().getSellWorth(stack.getType()) * enchantMultiplier(stack) * stack.getAmount();
         if (stack.getItemMeta() instanceof BlockStateMeta meta && meta.getBlockState() instanceof ShulkerBox shulkerBox) {
             double contents = 0;
             for (ItemStack inside : shulkerBox.getInventory().getContents()) {
@@ -227,6 +228,31 @@ public class SellGui extends Gui {
             total += contents * stack.getAmount();
         }
         return total;
+    }
+
+    private static double enchantMultiplier(ItemStack stack) {
+        ItemMeta meta = stack.getItemMeta();
+        if (meta == null || meta.getEnchants().isEmpty()) {
+            return 1.0;
+        }
+        double score = 0;
+        for (var entry : meta.getEnchants().entrySet()) {
+            String key = entry.getKey().getKey().getKey();
+            int level = Math.max(1, entry.getValue());
+            score += level * enchantWeight(key);
+        }
+        return Math.min(10.0, 1.0 + score);
+    }
+
+    private static double enchantWeight(String key) {
+        return switch (key) {
+            case "mending", "infinity", "silk_touch", "channeling", "wind_burst" -> 1.4;
+            case "sharpness", "efficiency", "fortune", "looting", "protection", "power", "unbreaking" -> 0.8;
+            case "fire_aspect", "knockback", "sweeping_edge", "impaling", "quick_charge", "piercing",
+                    "multishot", "density", "breach", "swift_sneak", "soul_speed", "frost_walker" -> 0.6;
+            case "vanishing_curse", "binding_curse" -> 0.15;
+            default -> 0.4;
+        };
     }
 
     private int moveIntoSellSlots(ItemStack moving) {

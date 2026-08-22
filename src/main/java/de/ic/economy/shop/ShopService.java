@@ -9,6 +9,7 @@ import java.util.Map;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class ShopService {
@@ -23,8 +24,7 @@ public class ShopService {
 
     public void reload() {
         categories.clear();
-        FileConfiguration config = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
-                new java.io.File(plugin.getDataFolder(), "shop.yml"));
+        FileConfiguration config = YamlConfiguration.loadConfiguration(new java.io.File(plugin.getDataFolder(), "shop.yml"));
         ConfigurationSection root = config.getConfigurationSection("categories");
         if (root == null) {
             return;
@@ -67,5 +67,46 @@ public class ShopService {
             items.addAll(category.items());
         }
         return items;
+    }
+
+    public int scalePrices(double multiplier) {
+        if (multiplier <= 0 || !Double.isFinite(multiplier)) {
+            return 0;
+        }
+        java.io.File file = new java.io.File(plugin.getDataFolder(), "shop.yml");
+        java.io.File backup = new java.io.File(plugin.getDataFolder(), "shop.yml.backup-before-scale");
+        try {
+            java.nio.file.Files.copy(file.toPath(), backup.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (java.io.IOException exception) {
+            throw new IllegalStateException("Could not backup shop.yml", exception);
+        }
+
+        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection root = config.getConfigurationSection("categories");
+        if (root == null) {
+            return 0;
+        }
+        int changed = 0;
+        for (String categoryKey : root.getKeys(false)) {
+            ConfigurationSection items = root.getConfigurationSection(categoryKey + ".items");
+            if (items == null) {
+                continue;
+            }
+            for (String materialKey : items.getKeys(false)) {
+                String path = categoryKey + ".items." + materialKey + ".buy";
+                double current = root.getDouble(path, 0);
+                root.set(path, Math.max(0, Math.round(current * multiplier)));
+                changed++;
+            }
+        }
+        if (changed > 0) {
+            try {
+                config.save(file);
+            } catch (java.io.IOException exception) {
+                throw new IllegalStateException("Could not save shop.yml", exception);
+            }
+            reload();
+        }
+        return changed;
     }
 }

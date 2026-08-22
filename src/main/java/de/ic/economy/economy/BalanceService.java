@@ -81,6 +81,34 @@ public class BalanceService {
         return true;
     }
 
+    public int scaleBalances(double multiplier) {
+        if (multiplier <= 0 || !Double.isFinite(multiplier)) {
+            return 0;
+        }
+        file.backup(".backup-before-scale");
+        ConfigurationSection section = file.config();
+        int changed = 0;
+        for (String key : section.getKeys(false)) {
+            try {
+                UUID.fromString(key);
+            } catch (IllegalArgumentException ignored) {
+                continue;
+            }
+            String path = key + ".balance";
+            if (!file.config().contains(path)) {
+                continue;
+            }
+            double current = file.config().getDouble(path, startingBalance);
+            file.config().set(path, Math.max(0, Math.round(current * multiplier)));
+            changed++;
+        }
+        if (changed > 0) {
+            file.save();
+            revision++;
+        }
+        return changed;
+    }
+
     public Optional<UUID> findPlayer(String name) {
         Player online = Bukkit.getPlayerExact(name);
         if (online != null) {

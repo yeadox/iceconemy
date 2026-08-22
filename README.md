@@ -11,7 +11,9 @@ The plugin is designed for a DonutSMP-inspired gameplay loop: players can buy ba
 - `/shop` with configurable categories and fixed buy prices
 - `/sell`, `/sell hand`, and `/sell all`
 - Shulker box content worth support when selling
+- Enchanted items sell for more, up to a maximum 10x multiplier
 - Sell Axe for OP/admins to sell chest contents instantly
+- 100x economy defaults for shop prices and item worths
 - Auction House with GUI listing creation
 - Buy Orders with search, delivery GUI, and pickup GUI
 - `/pay` without confirmation step
@@ -51,6 +53,8 @@ The plugin is designed for a DonutSMP-inspired gameplay loop: players can buy ba
 | `/worth hand <price>` | Sets the sell worth for the item in hand |
 | `/worth set <material> <price>` | Sets the sell worth for a material |
 | `/eco <give/take/set> <player> <amount>` | Admin economy control |
+| `/eco scaleprices <multiplier>` | Multiplies all shop prices and sell worths |
+| `/eco scalebalances <multiplier>` | Multiplies all stored player balances |
 
 ## Placeholders
 
@@ -100,7 +104,29 @@ Main config files:
 
 Runtime data is stored as YAML files in the plugin folder.
 
+## Economy Scaling
+
+Version `1.1.3` ships with 100x default shop prices and 100x default sell worths for fresh installs.
+
+Admins can also scale an existing server economy without editing every item manually:
+
+```text
+/eco scaleprices 100
+```
+
+On servers that already have old `shop.yml` and `worths.yml` files, run this once to migrate the existing data. It multiplies all configured shop buy prices and all sell worths by `100`. Before writing changes, the plugin creates backups:
+
+- `shop.yml.backup-before-scale`
+- `worths.yml.backup-before-scale`
+
+If you also want existing player balances to keep the same buying power, run:
+
+```text
+/eco scalebalances 100
+```
+
+This creates `balances.yml.backup-before-scale`.
+
 ## License
 
 Private/custom server plugin unless you choose to add a license.
-

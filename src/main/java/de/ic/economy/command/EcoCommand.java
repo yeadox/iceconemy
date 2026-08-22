@@ -28,6 +28,32 @@ public class EcoCommand implements CommandExecutor {
             sender.sendMessage(Texts.color("&aICEconomy reloaded."));
             return true;
         }
+        if (args.length == 2 && args[0].equalsIgnoreCase("scaleprices")) {
+            Double multiplier = Texts.parseMoney(args[1]);
+            if (multiplier == null || multiplier <= 0) {
+                sender.sendMessage(Texts.color("&cUsage: /eco scaleprices <multiplier>"));
+                return true;
+            }
+            int worths = plugin.priceService().scalePrices(multiplier);
+            int shop = plugin.shopService().scalePrices(multiplier);
+            plugin.priceService().ensureShopWorths(plugin.shopService().allItems());
+            sender.sendMessage(Texts.color("&aScaled prices by &e" + Texts.shortNumber(multiplier)
+                    + "&a. Worths: &f" + worths + " &7| &aShop items: &f" + shop));
+            sender.sendMessage(Texts.color("&7Backups: worths.yml.backup-before-scale and shop.yml.backup-before-scale"));
+            return true;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("scalebalances")) {
+            Double multiplier = Texts.parseMoney(args[1]);
+            if (multiplier == null || multiplier <= 0) {
+                sender.sendMessage(Texts.color("&cUsage: /eco scalebalances <multiplier>"));
+                return true;
+            }
+            int accounts = plugin.balanceService().scaleBalances(multiplier);
+            sender.sendMessage(Texts.color("&aScaled balances by &e" + Texts.shortNumber(multiplier)
+                    + "&a. Accounts: &f" + accounts));
+            sender.sendMessage(Texts.color("&7Backup: balances.yml.backup-before-scale"));
+            return true;
+        }
         if (args.length == 3) {
             Optional<UUID> uuid = plugin.balanceService().findPlayer(args[1]);
             if (uuid.isEmpty()) {
@@ -57,6 +83,8 @@ public class EcoCommand implements CommandExecutor {
         sender.sendMessage(Texts.color("&7/eco give <player> <amount>"));
         sender.sendMessage(Texts.color("&7/eco take <player> <amount>"));
         sender.sendMessage(Texts.color("&7/eco set <player> <amount>"));
+        sender.sendMessage(Texts.color("&7/eco scaleprices <multiplier>"));
+        sender.sendMessage(Texts.color("&7/eco scalebalances <multiplier>"));
         sender.sendMessage(Texts.color("&7/eco reload"));
         return true;
     }
